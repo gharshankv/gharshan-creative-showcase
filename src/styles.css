@@ -109,6 +109,37 @@
   --sidebar-ring: oklch(0.511 0.237 276.97);
 }
 
+.portfolio-universe {
+  color-scheme: dark;
+  --background: oklch(0.13 0.04 273);
+  --foreground: oklch(0.95 0.018 250);
+  --card: oklch(0.17 0.045 270);
+  --card-foreground: oklch(0.95 0.018 250);
+  --popover: oklch(0.17 0.045 270);
+  --popover-foreground: oklch(0.95 0.018 250);
+  --primary: oklch(0.79 0.14 223);
+  --primary-foreground: oklch(0.16 0.04 270);
+  --secondary: oklch(0.2 0.045 270);
+  --secondary-foreground: oklch(0.93 0.02 250);
+  --muted: oklch(0.2 0.04 270);
+  --muted-foreground: oklch(0.73 0.025 256);
+  --accent: oklch(0.25 0.08 290);
+  --accent-foreground: oklch(0.95 0.018 250);
+  --border: oklch(0.34 0.045 270);
+  --input: oklch(0.34 0.045 270);
+  --ring: oklch(0.79 0.14 223);
+  --universe-space: oklch(0.13 0.04 273);
+  --universe-cyan: oklch(0.79 0.14 223);
+  --universe-violet: oklch(0.72 0.15 292);
+  --universe-blue: oklch(0.67 0.17 265);
+  --universe-silver: oklch(0.84 0.035 250);
+  --universe-star: oklch(0.94 0.025 220);
+}
+
+.portfolio-universe-stage {
+  background-color: var(--universe-space);
+}
+
 .dark {
   --background: oklch(0.17 0.02 264);
   --foreground: oklch(0.96 0.01 255);

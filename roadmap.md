@@ -8,8 +8,8 @@
 - [ ] Verify an authorized admin can upload a portrait and review saved inquiries end-to-end (blocked: no admin session is available in this task).
 
 ## Phase 2 — Shared scrollable universe
-- [ ] Add the React Three Fiber dependencies without changing the app framework or existing data services.
-- [ ] Build one lightweight, client-only 3D scene that moves through the page as visitors scroll.
-- [ ] Anchor 3D districts to the existing home, services, projects, journey, and contact sections.
-- [ ] Keep foreground content accessible, legible, responsive, and clickable above the scene; honor reduced-motion preferences.
+- [x] Add the React Three Fiber dependencies without changing the app framework or existing data services.
+- [x] Build one lightweight, client-only 3D scene that moves through the page as visitors scroll.
+- [x] Anchor 3D districts to the existing home, services, projects, journey, and contact sections.
+- [x] Keep foreground content accessible, legible, responsive, and clickable above the scene; honor reduced-motion preferences.
 - [ ] Verify the scene and scroll synchronization on desktop and mobile, and run the relevant existing tests.

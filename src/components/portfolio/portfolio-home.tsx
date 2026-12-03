@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { ClientOnly } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -38,6 +39,12 @@ import type {
   PortfolioService,
 } from "@/lib/portfolio-content";
 import { defaultPortfolioData } from "@/lib/portfolio-content";
+
+const ScrollingUniverse = lazy(() =>
+  import("@/components/portfolio/scrolling-universe").then(({ ScrollingUniverse: Scene }) => ({
+    default: Scene,
+  })),
+);
 
 const navigation = [
   { label: "Home", id: "home" },
@@ -310,7 +317,12 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
   const statusText = data.availability.status_text.trim() || "Availability not set";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="portfolio-universe relative isolate min-h-screen bg-background text-foreground">
+      <ClientOnly fallback={null}>
+        <Suspense fallback={null}>
+          <ScrollingUniverse />
+        </Suspense>
+      </ClientOnly>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
           <a href="#home" className="shrink-0 text-base font-bold tracking-[0.14em] text-foreground" aria-label="GHARSHAN home">
@@ -366,7 +378,7 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
         ) : null}
       </header>
 
-      <main>
+      <main className="relative z-10">
         <section id="home" className="scroll-mt-24 border-b border-border">
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-10 lg:py-24">
             <div>
@@ -638,7 +650,7 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
         </section>
       </main>
 
-      <footer className="border-t border-border">
+      <footer className="relative z-10 border-t border-border">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-10">
           <div>
             <a href="#home" className="text-sm font-bold tracking-[0.14em] text-foreground">GHARSHAN<span className="text-primary">.</span></a>
