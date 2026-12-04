@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CatmullRomCurve3, Group, TubeGeometry, Vector3 } from "three";
 
@@ -96,15 +96,30 @@ function SceneLandmark({
   const groupRef = useRef<Group | null>(null);
   const primaryColor = index % 2 === 0 ? palette.cyan : palette.violet;
   const secondaryColor = index % 2 === 0 ? palette.blue : palette.silver;
+  const side = index % 2 === 0 ? -1 : 1;
+  const verticalOffset = Math.sin(index * 1.8) * 2.1;
   const satelliteCount = 3 + (index % 3);
+  const viewportWidth = useThree((state) => state.size.width);
+  const viewportHeight = useThree((state) => state.size.height);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const group = groupRef.current;
     if (!group) return;
 
     const fraction = anchors.current[index] ?? DEFAULT_ANCHORS[index] ?? 0;
-    const routeX = Math.sin(fraction * Math.PI * 2) * 0.55;
-    group.position.set(routeX + (index % 2 === 0 ? -0.35 : 0.35), 1.1, 10 - fraction * WORLD_LENGTH - 7);
+    const landmarkZ = 11 - fraction * WORLD_LENGTH - 26;
+    const depth = camera.position.z - landmarkZ;
+    group.visible = viewportWidth >= 640 && depth > 12 && depth < 60;
+    if (!group.visible) return;
+
+    const routeX = Math.sin(fraction * Math.PI * 2) * 0.35;
+    const halfViewWidth = depth * Math.tan((54 * Math.PI) / 360) * (viewportWidth / viewportHeight);
+    const edgeOffset = halfViewWidth - 0.45;
+    group.position.set(
+      camera.position.x + side * edgeOffset + routeX * 0.12,
+      1.1 + verticalOffset,
+      landmarkZ,
+    );
 
     if (!reducedMotion.current) {
       const time = clock.getElapsedTime();
@@ -116,30 +131,33 @@ function SceneLandmark({
   return (
     <group ref={groupRef}>
       <mesh>
-        <icosahedronGeometry args={[0.72 + (index % 2) * 0.12, 1]} />
+        <icosahedronGeometry args={[0.38 + (index % 2) * 0.05, 1]} />
         <meshStandardMaterial
           color={primaryColor}
           emissive={primaryColor}
-          emissiveIntensity={0.2}
-          metalness={0.35}
-          roughness={0.32}
+          emissiveIntensity={0.1}
+          metalness={0.18}
+          roughness={0.48}
+          transparent
+          opacity={0.62}
+          depthWrite={false}
         />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0.18 * index, 0]}>
-        <torusGeometry args={[1.18, 0.018, 6, 80]} />
-        <meshBasicMaterial color={secondaryColor} transparent opacity={0.72} />
+        <torusGeometry args={[0.68, 0.012, 6, 80]} />
+        <meshBasicMaterial color={secondaryColor} transparent opacity={0.38} />
       </mesh>
       <mesh rotation={[0.5 + index * 0.18, Math.PI / 3, 0.2]}>
-        <torusGeometry args={[0.9, 0.012, 5, 64]} />
-        <meshBasicMaterial color={primaryColor} transparent opacity={0.52} />
+        <torusGeometry args={[0.54, 0.01, 5, 64]} />
+        <meshBasicMaterial color={primaryColor} transparent opacity={0.28} />
       </mesh>
       {Array.from({ length: satelliteCount }, (_, satelliteIndex) => {
         const angle = (satelliteIndex / satelliteCount) * Math.PI * 2;
         return (
           <mesh
             key={satelliteIndex}
-            position={[Math.cos(angle) * 1.48, Math.sin(angle) * 0.52, Math.sin(angle) * 0.42]}
-            scale={0.075 + (satelliteIndex % 2) * 0.025}
+            position={[Math.cos(angle) * 0.88, Math.sin(angle) * 0.42, Math.sin(angle) * 0.32]}
+            scale={0.045 + (satelliteIndex % 2) * 0.015}
           >
             <octahedronGeometry args={[1, 0]} />
             <meshBasicMaterial color={satelliteIndex % 2 === 0 ? primaryColor : secondaryColor} />
@@ -156,25 +174,21 @@ function UniverseScene({ palette, refs }: { palette: ScenePalette; refs: SceneRe
     const points = Array.from({ length: 10 }, (_, index) => {
       const progress = index / 9;
       return new Vector3(
-        Math.sin(progress * Math.PI * 2) * 0.45,
-        0.75 + Math.sin(progress * Math.PI * 3) * 0.18,
-        12 - progress * (WORLD_LENGTH + 2),
+        13.5 + Math.sin(progress * Math.PI * 2) * 0.45,
+        3.2 + Math.sin(progress * Math.PI * 3) * 0.18,
+        12 - progress * (WORLD_LENGTH + 2) - 26,
       );
     });
-    return new TubeGeometry(new CatmullRomCurve3(points), 96, 0.012, 5, false);
+    return new TubeGeometry(new CatmullRomCurve3(points), 96, 0.007, 5, false);
   }, []);
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera }) => {
     const progress = refs.progress.current;
     const targetX = Math.sin(progress * Math.PI * 2) * 0.6;
     const targetY = 1.15 + Math.sin(progress * Math.PI * 3) * 0.12;
     const targetZ = 11 - progress * WORLD_LENGTH;
-    const frameDelta = Math.min(delta, 0.05);
-    const blend = refs.reducedMotion.current ? 1 : 1 - Math.exp(-4.2 * frameDelta);
 
-    camera.position.x += (targetX - camera.position.x) * blend;
-    camera.position.y += (targetY - camera.position.y) * blend;
-    camera.position.z += (targetZ - camera.position.z) * blend;
+    camera.position.set(targetX, targetY, targetZ);
     camera.lookAt(targetX * 0.65, targetY - 0.1, targetZ - 8);
 
     const stage = refs.stage.current;
@@ -263,7 +277,7 @@ export function ScrollingUniverse() {
   return (
     <div
       ref={stageRef}
-      className="portfolio-universe-stage fixed inset-0 z-0 overflow-hidden"
+      className="portfolio-universe-stage pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden="true"
     >
       {palette ? (
