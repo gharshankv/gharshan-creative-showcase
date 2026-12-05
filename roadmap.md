@@ -13,3 +13,9 @@
 - [x] Anchor 3D districts to the existing home, services, projects, journey, and contact sections.
 - [x] Keep foreground content accessible, legible, responsive, and clickable above the scene; honor reduced-motion preferences.
 - [x] Verify the scene and scroll synchronization on desktop and mobile, and run the relevant existing tests.
+
+## Further exploration — project deep dives, skills, and journey
+- [ ] Enrich project details using only saved project fields and links.
+- [ ] Add an interactive Skills area and connect selected technologies to matching projects.
+- [ ] Make Journey milestones explorable and add both new areas to navigation and scene anchors.
+- [ ] Verify desktop/mobile interactions, existing flows, and focused tests.

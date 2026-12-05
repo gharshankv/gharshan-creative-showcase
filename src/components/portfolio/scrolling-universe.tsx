@@ -2,8 +2,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CatmullRomCurve3, Group, TubeGeometry, Vector3 } from "three";
 
-const SECTION_IDS = ["home", "services", "work", "journey", "contact"];
-const DEFAULT_ANCHORS = [0, 0.25, 0.5, 0.75, 1];
+const SECTION_IDS = ["home", "services", "skills", "work", "journey", "contact"];
+const DEFAULT_ANCHORS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const WORLD_LENGTH = 48;
 const STAR_COUNT = 260;
 

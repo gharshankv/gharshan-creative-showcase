@@ -35,3 +35,4 @@ use the editor.
 - Keep admin pages behind client-only route checks and enforce every private read or write with database row policies, because route guards alone do not secure data.
 - Store profile photo object paths in the existing profile setting and resolve signed read URLs server-side, so the current private media bucket can serve the uploaded portrait without becoming public.
 - Keep the public portfolio's R3F scene in one lazy-loaded client-only stage behind the SSR page; it follows section scroll positions, stays pointer-transparent, and does not affect admin rendering.
+- Keep public Skills and Journey exploration data-backed by published technology and milestone records; use accessible DOM controls and the existing single Canvas rather than adding a second scene.

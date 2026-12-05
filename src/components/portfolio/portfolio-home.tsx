@@ -49,7 +49,9 @@ const ScrollingUniverse = lazy(() =>
 const navigation = [
   { label: "Home", id: "home" },
   { label: "Services", id: "services" },
+  { label: "Skills", id: "skills" },
   { label: "Projects", id: "work" },
+  { label: "Journey", id: "journey" },
   { label: "Contact", id: "contact" },
 ];
 
@@ -232,6 +234,9 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Projects");
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+  const [selectedSkillCategory, setSelectedSkillCategory] = useState("All skills");
+  const [selectedTechnology, setSelectedTechnology] = useState<string | null>(null);
+  const [selectedJourneyId, setSelectedJourneyId] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState("");
   const [formValues, setFormValues] = useState<Partial<InquiryInput>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -244,6 +249,21 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
         : data.projects.filter((project) => project.category === selectedCategory),
     [data.projects, selectedCategory],
   );
+  const skillCategories = useMemo(
+    () => Array.from(new Set(data.technologies.map(({ category }) => category.trim() || "Other"))).filter((category) => category !== "All skills"),
+    [data.technologies],
+  );
+  const activeSkillCategory = skillCategories.includes(selectedSkillCategory) ? selectedSkillCategory : "All skills";
+  const visibleTechnologies = useMemo(
+    () => activeSkillCategory === "All skills"
+      ? data.technologies
+      : data.technologies.filter(({ category }) => (category.trim() || "Other") === activeSkillCategory),
+    [activeSkillCategory, data.technologies],
+  );
+  const selectedTechnologyProjects = selectedTechnology
+    ? data.projects.filter((project) => project.tech_stack.some((technology) => technology.toLowerCase() === selectedTechnology.toLowerCase()))
+    : [];
+  const selectedJourney = data.journey.find((entry) => entry.id === selectedJourneyId) ?? data.journey[0];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -442,6 +462,100 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
           </div>
         </section>
 
+        <section id="skills" className="scroll-mt-24 border-y border-border">
+          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+            <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Dimension 02 · Intelligence Hub</p>
+                <h2 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-4xl">Skills constellation</h2>
+                <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">
+                  Technologies and tools from the work, organized by their published categories.
+                </p>
+              </div>
+              <div className="min-w-0">
+                {data.technologies.length ? (
+                  <>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Filter technologies by category">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={activeSkillCategory === "All skills" ? "default" : "outline"}
+                        aria-pressed={activeSkillCategory === "All skills"}
+                        onClick={() => {
+                          setSelectedSkillCategory("All skills");
+                          setSelectedTechnology(null);
+                        }}
+                      >
+                        All skills
+                      </Button>
+                      {skillCategories.map((category) => (
+                        <Button
+                          key={category}
+                          type="button"
+                          size="sm"
+                          variant={activeSkillCategory === category ? "default" : "outline"}
+                          aria-pressed={activeSkillCategory === category}
+                          onClick={() => {
+                            setSelectedSkillCategory(category);
+                            setSelectedTechnology(null);
+                          }}
+                        >
+                          {category}
+                        </Button>
+                      ))}
+                    </div>
+                    <ul className="mt-7 flex flex-wrap gap-3" aria-label="Published technologies">
+                      {visibleTechnologies.map((technology, index) => {
+                        const selected = selectedTechnology === technology.name;
+                        return (
+                          <li key={technology.id}>
+                            <Button
+                              type="button"
+                              variant={selected ? "default" : "outline"}
+                              aria-pressed={selected}
+                              onClick={() => setSelectedTechnology(selected ? null : technology.name)}
+                              className="min-h-12 gap-2 px-4"
+                            >
+                              <span className="grid size-5 place-items-center rounded-full border border-current/40 text-[10px]" aria-hidden="true">
+                                {String(index + 1).padStart(2, "0")}
+                              </span>
+                              {technology.name}
+                            </Button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {selectedTechnology ? (
+                      <div className="mt-8 border-t border-border pt-5" aria-live="polite">
+                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Connected work</p>
+                        <h3 className="mt-2 text-lg font-semibold text-foreground">{selectedTechnology}</h3>
+                        {selectedTechnologyProjects.length ? (
+                          <ul className="mt-3 divide-y divide-border">
+                            {selectedTechnologyProjects.map((project) => (
+                              <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                                <span className="min-w-0 text-sm font-medium text-foreground">{project.title}</span>
+                                <Button type="button" size="sm" variant="ghost" onClick={() => setSelectedProject(project)}>
+                                  Explore project <ArrowUpRight aria-hidden="true" />
+                                </Button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-sm leading-6 text-muted-foreground">No published project is linked to this technology yet.</p>
+                        )}
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="border-y border-border py-8 text-sm leading-6 text-muted-foreground">
+                    Technology details will appear here when they are ready to share.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="work" className="scroll-mt-24">
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
             <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
@@ -489,24 +603,51 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
         <section id="journey" className="scroll-mt-24 border-y border-border bg-secondary/60">
           <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-10 lg:py-24">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Journey</p>
-              <h2 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-4xl">My Journey</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Dimension 04 · Journey Archive</p>
+              <h2 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-4xl">Milestones along the way</h2>
               <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">
                 A growing record of education, exploration and professional work.
               </p>
             </div>
             {data.journey.length ? (
-              <ol className="relative space-y-8 border-l border-border pl-7">
-                {data.journey.map((entry) => (
-                  <li key={entry.id} className="relative">
-                    <span className="absolute -left-[2.1rem] top-1.5 size-3 rounded-full border-2 border-primary bg-background" aria-hidden="true" />
-                    {entry.period ? <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">{entry.period}</p> : null}
-                    <h3 className="mt-1 text-lg font-semibold text-foreground">{entry.title}</h3>
-                    {entry.organization ? <p className="mt-1 text-sm font-medium text-muted-foreground">{entry.organization}</p> : null}
-                    {entry.description ? <p className="mt-2 text-sm leading-6 text-muted-foreground">{entry.description}</p> : null}
-                  </li>
-                ))}
-              </ol>
+              <div className="grid gap-8 sm:grid-cols-[minmax(12rem,0.85fr)_minmax(0,1.15fr)] sm:gap-10">
+                <ol className="space-y-2 border-l border-border pl-3">
+                  {data.journey.map((entry, index) => {
+                    const selected = entry.id === selectedJourney?.id;
+                    return (
+                      <li key={entry.id}>
+                        <Button
+                          type="button"
+                          variant={selected ? "secondary" : "ghost"}
+                          aria-pressed={selected}
+                          aria-label={`Show milestone ${index + 1}: ${entry.title}${entry.period ? `, ${entry.period}` : ""}`}
+                          onClick={() => setSelectedJourneyId(entry.id)}
+                          className="h-auto w-full justify-start gap-3 whitespace-normal rounded-md px-3 py-3 text-left"
+                        >
+                          <span className={`grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${selected ? "border-primary text-primary" : "border-border text-muted-foreground"}`} aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">{entry.period || "Milestone"}</span>
+                            <span className="mt-1 block text-sm font-semibold leading-5 text-foreground">{entry.title}</span>
+                          </span>
+                          <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {selectedJourney ? (
+                  <article className="min-w-0 border-t border-border pt-6 sm:border-l sm:border-t-0 sm:pt-1 sm:pl-8" aria-live="polite">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+                      {selectedJourney.period || "Journey milestone"}
+                    </p>
+                    <h3 className="mt-3 text-2xl font-semibold leading-snug text-foreground">{selectedJourney.title}</h3>
+                    {selectedJourney.organization ? <p className="mt-2 text-sm font-medium text-muted-foreground">{selectedJourney.organization}</p> : null}
+                    {selectedJourney.description ? <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{selectedJourney.description}</p> : null}
+                  </article>
+                ) : null}
+              </div>
             ) : (
               <div className="border-l border-border py-2 pl-7 text-sm leading-6 text-muted-foreground">
                 Confirmed milestones will be added as they are ready to share.
@@ -673,33 +814,53 @@ export function PortfolioHome({ data = defaultPortfolioData, onInquirySubmit }: 
 
       <Dialog open={Boolean(selectedProject)} onOpenChange={(open) => { if (!open) setSelectedProject(null); }}>
         {selectedProject ? (
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-            <DialogHeader>
-              <div className="flex flex-wrap items-center gap-2 pr-8">
-                <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{selectedProject.category}</span>
-                <span className="text-xs text-muted-foreground">{selectedProject.status}</span>
-              </div>
-              <DialogTitle className="pt-2 text-2xl">{selectedProject.title}</DialogTitle>
-            </DialogHeader>
-            {selectedProject.screenshots.length ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {selectedProject.screenshots.map((image, index) => (
-                  <img key={`${image}-${index}`} src={image} alt={`${selectedProject.title} screenshot ${index + 1}`} className="aspect-video w-full rounded-md border border-border object-cover" />
+          <DialogContent className="max-h-[92vh] overflow-y-auto p-0 sm:max-w-4xl">
+            <div className="border-b border-border bg-secondary/50 px-6 py-7 sm:px-9 sm:py-9">
+              <DialogHeader className="space-y-4">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <span>Project deep dive</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{selectedProject.category}</span>
+                  <span className="rounded-full border border-border px-2.5 py-1 normal-case tracking-normal">{selectedProject.status}</span>
+                </div>
+                <DialogTitle className="max-w-3xl text-2xl leading-tight sm:text-3xl">{selectedProject.title}</DialogTitle>
+                <p className="max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">{selectedProject.overview || selectedProject.description}</p>
+              </DialogHeader>
+            </div>
+            <div className="space-y-8 px-6 py-7 sm:px-9 sm:py-9">
+              {selectedProject.screenshots.length ? (
+                <div className="grid gap-4 sm:grid-cols-2" aria-label="Project images">
+                  {selectedProject.screenshots.map((image, index) => (
+                    <img key={`${image}-${index}`} src={image} alt={`${selectedProject.title} screenshot ${index + 1}`} className="aspect-video w-full rounded-sm border border-border object-cover" />
+                  ))}
+                </div>
+              ) : null}
+              <div className="space-y-5">
+                {[
+                  { number: "01", title: "The challenge", content: selectedProject.problem },
+                  { number: "02", title: "The solution", content: selectedProject.solution },
+                  { number: "03", title: "My contribution", content: selectedProject.contribution },
+                ].filter((chapter) => chapter.content.trim()).map((chapter) => (
+                  <section key={chapter.number} className="grid gap-3 border-t border-border pt-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">{chapter.number} / {chapter.title}</p>
+                    <p className="text-sm leading-7 text-muted-foreground">{chapter.content}</p>
+                  </section>
                 ))}
               </div>
-            ) : null}
-            <p className="text-sm leading-6 text-muted-foreground">{selectedProject.overview || selectedProject.description}</p>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {selectedProject.problem ? <div><h3 className="text-sm font-semibold text-foreground">Problem being addressed</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{selectedProject.problem}</p></div> : null}
-              {selectedProject.solution ? <div><h3 className="text-sm font-semibold text-foreground">Proposed solution</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{selectedProject.solution}</p></div> : null}
-              {selectedProject.contribution ? <div><h3 className="text-sm font-semibold text-foreground">My contribution</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{selectedProject.contribution}</p></div> : null}
-            </div>
-            {selectedProject.tech_stack.length ? (
-              <div><h3 className="text-sm font-semibold text-foreground">Technologies used</h3><div className="mt-2 flex flex-wrap gap-2">{selectedProject.tech_stack.map((tech) => <span key={tech} className="rounded-md bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">{tech}</span>)}</div></div>
-            ) : null}
-            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-              {safeWebUrl(selectedProject.live_url) ? <Button asChild variant="outline"><a href={safeWebUrl(selectedProject.live_url) ?? "#"} target="_blank" rel="noreferrer">Live preview <ExternalLink aria-hidden="true" /></a></Button> : null}
-              {safeWebUrl(selectedProject.github_url) ? <Button asChild variant="outline"><a href={safeWebUrl(selectedProject.github_url) ?? "#"} target="_blank" rel="noreferrer">GitHub <Github aria-hidden="true" /></a></Button> : null}
+              {selectedProject.tech_stack.length ? (
+                <section className="border-t border-border pt-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Technology stack</h3>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {selectedProject.tech_stack.map((technology) => (
+                      <span key={technology} className="rounded-md border border-border bg-secondary px-3 py-1.5 text-xs text-secondary-foreground">{technology}</span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+              <div className="flex flex-wrap gap-2 border-t border-border pt-5">
+                {safeWebUrl(selectedProject.live_url) ? <Button asChild variant="outline"><a href={safeWebUrl(selectedProject.live_url) ?? "#"} target="_blank" rel="noreferrer">Open live project <ExternalLink aria-hidden="true" /></a></Button> : null}
+                {safeWebUrl(selectedProject.github_url) ? <Button asChild variant="outline"><a href={safeWebUrl(selectedProject.github_url) ?? "#"} target="_blank" rel="noreferrer">View source on GitHub <Github aria-hidden="true" /></a></Button> : null}
+              </div>
             </div>
           </DialogContent>
         ) : null}
